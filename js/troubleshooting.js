@@ -60,15 +60,28 @@ class TroubleshootingEngine {
     }
     
     startTroubleshooting(categoryId) {
-        const category = troubleshootingData[categoryId];
+        // Legacy category mapping for backward compatibility
+        const categoryMapping = {
+            'electrical': 'troubleshooting',
+            'water': 'troubleshooting', 
+            'heating': 'troubleshooting',
+            'mechanical': 'troubleshooting',
+            'appliances': 'troubleshooting',
+            'other': 'maintenance'
+        };
+        
+        // Use mapping if it exists, otherwise use categoryId directly
+        const mappedCategoryId = categoryMapping[categoryId] || categoryId;
+        const category = troubleshootingData[mappedCategoryId];
+        
         if (!category) {
-            this.showError('Kategorie nicht gefunden');
+            this.showError(`Kategorie nicht gefunden: ${categoryId}`);
             return;
         }
         
         // Initialize session
         this.currentSession = {
-            categoryId: categoryId,
+            categoryId: mappedCategoryId,
             category: category,
             startTime: new Date(),
             path: []
@@ -80,7 +93,7 @@ class TroubleshootingEngine {
         
         // Update URL
         const url = new URL(window.location);
-        url.searchParams.set('category', categoryId);
+        url.searchParams.set('category', mappedCategoryId);
         window.history.pushState({}, '', url.toString());
         
         // Start with the tree root
