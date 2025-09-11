@@ -302,6 +302,67 @@ const troubleshootingData = {
                 next: 'solution_maintenance_plan'
             },
 
+            maintenance_seasonal: {
+                id: 'maintenance_seasonal',
+                question: 'Welche Saison steht bevor?',
+                type: 'single-choice',
+                options: [
+                    {
+                        id: 'spring_prep',
+                        text: 'Frühjahrs-Inbetriebnahme',
+                        next: 'maintenance_spring'
+                    },
+                    {
+                        id: 'autumn_prep',
+                        text: 'Herbst-Vorbereitung',
+                        next: 'maintenance_autumn'
+                    }
+                ]
+            },
+
+            maintenance_spring: {
+                id: 'maintenance_spring',
+                question: 'Frühjahrs-Inbetriebnahme nach dem Winter',
+                type: 'checklist',
+                instructions: [
+                    'Bereiten Sie Ihren Trailer nach der Winterpause vor',
+                    'Nehmen Sie sich Zeit für alle Punkte'
+                ],
+                items: [
+                    {
+                        id: 'general_inspection',
+                        text: 'Äußere Inspektion auf Winterschäden',
+                        critical: true
+                    },
+                    {
+                        id: 'water_system_activate',
+                        text: 'Wassersystem entlüften und befüllen',
+                        warning: 'Nur frostfreies Wasser verwenden'
+                    },
+                    {
+                        id: 'battery_charge',
+                        text: 'Batterie vollständig laden und prüfen',
+                        info: 'Bei Bedarf destilliertes Wasser nachfüllen'
+                    },
+                    {
+                        id: 'gas_system_test',
+                        text: 'Gasanlage auf Funktion testen',
+                        warning: 'Bei Problemen sofort Fachmann kontaktieren'
+                    },
+                    {
+                        id: 'appliances_test',
+                        text: 'Alle Geräte auf Funktion prüfen',
+                        info: 'Kühlschrank, Heizung, Wasserpumpe etc.'
+                    },
+                    {
+                        id: 'tire_pressure_spring',
+                        text: 'Reifendruck nach Winterlagerung anpassen',
+                        critical: true
+                    }
+                ],
+                next: 'solution_spring_ready'
+            },
+
             maintenance_winter: {
                 id: 'maintenance_winter',
                 question: 'Winterfestmachung - Schritt für Schritt',
@@ -712,7 +773,7 @@ const troubleshootingData = {
         steps: {
             seasonal_summer: {
                 id: 'seasonal_summer',
-                question: 'Sommer-Tipps für heiße Tage',
+                question: 'Sommer-Tipps für heße Tage',
                 type: 'checklist',
                 instructions: [
                     'So bleiben Sie auch bei Hitze komfortabel'
