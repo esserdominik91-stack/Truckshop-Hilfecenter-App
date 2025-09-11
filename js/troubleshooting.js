@@ -52,7 +52,7 @@ class TroubleshootingEngine {
         const category = params.get('category');
         const action = params.get('action');
         
-        if (category && troubleshootingData[category]) {
+        if (category && typeof troubleshootingData !== 'undefined' && troubleshootingData[category]) {
             this.startTroubleshooting(category);
         } else if (action === 'emergency') {
             this.showEmergencyContacts();
@@ -60,6 +60,15 @@ class TroubleshootingEngine {
     }
     
     startTroubleshooting(categoryId) {
+        console.log('Starting troubleshooting for:', categoryId);
+        
+        // Check if troubleshootingData is available
+        if (typeof troubleshootingData === 'undefined') {
+            this.showError('Troubleshooting-Daten nicht geladen. Seite wird neu geladen...');
+            setTimeout(() => window.location.reload(), 2000);
+            return;
+        }
+        
         // Legacy category mapping for backward compatibility
         const categoryMapping = {
             'electrical': 'troubleshooting',
@@ -72,12 +81,17 @@ class TroubleshootingEngine {
         
         // Use mapping if it exists, otherwise use categoryId directly
         const mappedCategoryId = categoryMapping[categoryId] || categoryId;
+        console.log('Mapped category ID:', mappedCategoryId);
+        
         const category = troubleshootingData[mappedCategoryId];
         
         if (!category) {
-            this.showError(`Kategorie nicht gefunden: ${categoryId}`);
+            console.error('Available categories:', Object.keys(troubleshootingData));
+            this.showError(`Kategorie nicht gefunden: ${categoryId} (mapped: ${mappedCategoryId})`);
             return;
         }
+        
+        console.log('Category found:', category.title);
         
         // Initialize session
         this.currentSession = {
@@ -181,6 +195,24 @@ class TroubleshootingEngine {
         this.updateNavigationButtons();
     }
     
+    bindStepEvents() {
+        // Bind events for question cards
+        const questionCards = document.querySelectorAll('.question-card');
+        questionCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                // Click event is handled by onclick attributes in HTML
+            });
+        });
+        
+        // Bind events for checklist items
+        const checklistItems = document.querySelectorAll('.checklist-checkbox');
+        checklistItems.forEach(checkbox => {
+            checkbox.addEventListener('click', (e) => {
+                // Click event is handled by onclick attributes in HTML
+            });
+        });
+    }
+    
     renderInstructions(instructions) {
         if (Array.isArray(instructions)) {
             return `
@@ -259,6 +291,33 @@ class TroubleshootingEngine {
                      onclick="troubleshootingEngine.selectOption('${step.id}', '${option.id}')">
                     <div class="flex items-center">
                         <div class="flex-shrink-0 w-6 h-6 border-2 border-gray-300 rounded-full mr-3 
+                                    ${selected ? 'bg-blue-600 border-blue-600' : ''} 
+                                    flex items-center justify-center">
+                            ${selected ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-900">${option.text}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        return html;
+    }
+    
+    renderMultipleChoice(step) {
+        let html = '<div class="space-y-3">';
+        
+        step.options.forEach((option, index) => {
+            const selected = this.selectedAnswers[`${step.id}_${option.id}`] === true;
+            html += `
+                <div class="question-card ${selected ? 'selected' : ''}" 
+                     data-option-id="${option.id}" 
+                     onclick="troubleshootingEngine.toggleMultipleChoice('${step.id}', '${option.id}')">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 w-6 h-6 border-2 border-gray-300 rounded mr-3 
                                     ${selected ? 'bg-blue-600 border-blue-600' : ''} 
                                     flex items-center justify-center">
                             ${selected ? '<i class="fas fa-check text-white text-xs"></i>' : ''}
@@ -390,6 +449,15 @@ class TroubleshootingEngine {
     
     toggleChecklistItem(stepId, itemId) {
         const key = `${stepId}_${itemId}`;
+        this.selectedAnswers[key] = !this.selectedAnswers[key];
+        
+        // Re-render to show changes
+        this.renderCurrentStep();
+        this.updateNavigationButtons();
+    }
+    
+    toggleMultipleChoice(stepId, optionId) {
+        const key = `${stepId}_${optionId}`;
         this.selectedAnswers[key] = !this.selectedAnswers[key];
         
         // Re-render to show changes
@@ -725,6 +793,19 @@ class TroubleshootingEngine {
     showToast(message, type = 'info') {
         const toast = document.createElement('div');
         toast.className = `message-toast ${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'error' ? '#dc2626' : type === 'success' ? '#16a34a' : '#1e40af'};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 400px;
+            word-wrap: break-word;
+        `;
         toast.innerHTML = `
             <div class="flex items-center">
                 <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'} mr-3"></i>
@@ -735,7 +816,9 @@ class TroubleshootingEngine {
         document.body.appendChild(toast);
         
         setTimeout(() => {
-            toast.remove();
+            if (toast.parentNode) {
+                toast.remove();
+            }
         }, 5000);
     }
 }
@@ -744,18 +827,71 @@ class TroubleshootingEngine {
 let troubleshootingEngine;
 
 document.addEventListener('DOMContentLoaded', () => {
-    troubleshootingEngine = new TroubleshootingEngine();
+    // Wait for all scripts to load
+    setTimeout(() => {
+        try {
+            troubleshootingEngine = new TroubleshootingEngine();
+            console.log('TroubleshootingEngine initialized successfully');
+        } catch (error) {
+            console.error('Error initializing TroubleshootingEngine:', error);
+            // Show user-friendly error
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                right: 20px;
+                background: #dc2626;
+                color: white;
+                padding: 15px;
+                border-radius: 8px;
+                z-index: 9999;
+                text-align: center;
+            `;
+            errorDiv.innerHTML = `
+                <strong>Fehler beim Laden der App.</strong><br>
+                Bitte laden Sie die Seite neu (F5 oder Strg+R).
+            `;
+            document.body.appendChild(errorDiv);
+        }
+    }, 500);
 });
 
 // Global functions for HTML onclick handlers
 function startTroubleshooting(categoryId) {
-    troubleshootingEngine.startTroubleshooting(categoryId);
+    if (!troubleshootingEngine) {
+        console.error('TroubleshootingEngine not initialized');
+        alert('App wird geladen... Bitte warten Sie einen Moment und versuchen Sie es erneut.');
+        return;
+    }
+    try {
+        troubleshootingEngine.startTroubleshooting(categoryId);
+    } catch (error) {
+        console.error('Error in startTroubleshooting:', error);
+        alert('Ein Fehler ist aufgetreten. Bitte laden Sie die Seite neu (F5).');
+    }
 }
 
 function showEmergencyContacts() {
-    troubleshootingEngine.showEmergencyContacts();
+    if (!troubleshootingEngine) {
+        console.error('TroubleshootingEngine not initialized');
+        return;
+    }
+    try {
+        troubleshootingEngine.showEmergencyContacts();
+    } catch (error) {
+        console.error('Error in showEmergencyContacts:', error);
+    }
 }
 
 function showManuals() {
-    troubleshootingEngine.showManuals();
+    if (!troubleshootingEngine) {
+        console.error('TroubleshootingEngine not initialized');
+        return;
+    }
+    try {
+        troubleshootingEngine.showManuals();
+    } catch (error) {
+        console.error('Error in showManuals:', error);
+    }
 }
