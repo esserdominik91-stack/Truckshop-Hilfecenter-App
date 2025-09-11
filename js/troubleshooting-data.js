@@ -1,291 +1,505 @@
-// Truckshop Hilfecenter - Troubleshooting Datenbank
-// Baumdiagramm-basiertes Problemlösungssystem für US Wohntrailer
+// Truckshop Hilfecenter - Komplette All-in-One Datenbank
+// Allgemeine, fahrzeugunabhängige Basis-Inhalte für US Wohntrailer
 
 const troubleshootingData = {
-    electrical: {
-        id: 'electrical',
-        title: 'Elektrik & Strom',
-        icon: 'fas fa-bolt',
-        color: '#d97706',
-        description: 'Probleme mit Stromversorgung, Beleuchtung, Batterien und elektrischen Systemen',
+    handbook: {
+        id: 'handbook',
+        title: 'Handbuch & Einführung',
+        icon: 'fas fa-book-open',
+        color: '#2563eb',
+        description: 'Erste Schritte, Systeme verstehen und sicher bedienen',
         
         tree: {
-            id: 'elec_start',
-            question: 'Was ist Ihr elektrisches Problem?',
+            id: 'handbook_start',
+            question: 'Womit möchten Sie beginnen?',
             type: 'single-choice',
             options: [
                 {
-                    id: 'no_power',
-                    text: 'Komplett kein Strom im Wohntrailer',
-                    next: 'elec_no_power_check'
+                    id: 'first_steps',
+                    text: 'Erste Schritte mit meinem neuen Trailer',
+                    next: 'handbook_first_steps'
                 },
                 {
-                    id: 'partial_power',
-                    text: 'Nur manche Geräte funktionieren nicht',
-                    next: 'elec_partial_power'
+                    id: 'systems_overview',
+                    text: 'Systeme verstehen (Strom, Wasser, Gas)',
+                    next: 'handbook_systems'
                 },
                 {
-                    id: 'lights_issue',
-                    text: 'Problem mit der Beleuchtung',
-                    next: 'elec_lights_check'
+                    id: 'safety_checks',
+                    text: 'Sicherheitschecks vor der Abfahrt',
+                    next: 'handbook_safety'
                 },
                 {
-                    id: 'battery_issue',
-                    text: 'Batterie-Probleme',
-                    next: 'elec_battery_check'
+                    id: 'daily_operation',
+                    text: 'Tägliche Bedienung & Komfort',
+                    next: 'handbook_operation'
                 },
                 {
-                    id: 'outlet_issue',
-                    text: 'Steckdosen funktionieren nicht',
-                    next: 'elec_outlet_check'
+                    id: 'checklists',
+                    text: 'Nützliche Checklisten',
+                    next: 'handbook_checklists'
                 }
             ]
         },
         
         steps: {
-            elec_no_power_check: {
-                id: 'elec_no_power_check',
-                question: 'Ist der Wohntrailer an das Stromnetz angeschlossen?',
-                type: 'yes-no',
+            handbook_first_steps: {
+                id: 'handbook_first_steps',
+                question: 'Erste Schritte mit Ihrem Wohntrailer',
+                type: 'step-by-step',
                 instructions: [
-                    'Prüfen Sie, ob das Stromkabel richtig eingesteckt ist',
-                    'Kontrollieren Sie den Hauptschalter am Anschluss',
-                    'Überprüfen Sie die Sicherungen im Verteilerkasten'
+                    'Nehmen Sie sich Zeit für diese wichtigen Grundlagen',
+                    'Jeder Schritt erhöht Ihre Sicherheit und den Komfort'
                 ],
-                yes: 'elec_main_breaker',
-                no: 'solution_connect_power'
-            },
-            
-            elec_main_breaker: {
-                id: 'elec_main_breaker',
-                question: 'Ist der Hauptsicherungsschalter eingeschaltet?',
-                type: 'checklist',
-                instructions: [
-                    'Öffnen Sie den elektrischen Verteilerkasten',
-                    'Suchen Sie den Hauptschalter (meist der größte Schalter)',
-                    'Überprüfen Sie die Position des Schalters'
-                ],
-                items: [
+                steps: [
                     {
-                        id: 'main_breaker_on',
-                        text: 'Hauptschalter steht auf "ON" oder "EIN"',
-                        critical: true
+                        title: 'Fahrzeugpapiere & Versicherung prüfen',
+                        content: 'Stellen Sie sicher, dass alle Dokumente vollständig und gültig sind'
                     },
                     {
-                        id: 'no_tripped_breakers',
-                        text: 'Keine Sicherungen sind ausgelöst',
-                        action: 'elec_reset_breakers'
+                        title: 'Beladung & Gewichtsverteilung verstehen',
+                        content: 'Lernen Sie die zulässigen Gewichte und richtige Verteilung kennen',
+                        warning: 'Überladung kann gefährlich werden!'
                     },
                     {
-                        id: 'connections_tight',
-                        text: 'Alle Verbindungen sind fest',
-                        warning: 'Nicht bei eingeschaltetem Strom berühren!'
+                        title: 'Grundausstattung komplettieren',
+                        content: 'Sicherheitsausrüstung, Werkzeug und Notfall-Kit zusammenstellen'
+                    },
+                    {
+                        title: 'Fahrzeughandbuch studieren',
+                        content: 'Ihr spezifisches Handbuch enthält wichtige Details zu Ihrem Modell'
                     }
                 ],
-                next: 'elec_voltage_test'
+                next: 'solution_first_steps_complete'
             },
-            
-            elec_voltage_test: {
-                id: 'elec_voltage_test',
-                question: 'Haben Sie ein Multimeter zur Spannungsmessung?',
-                type: 'yes-no',
-                yes: 'elec_measure_voltage',
-                no: 'solution_call_electrician'
-            },
-            
-            elec_partial_power: {
-                id: 'elec_partial_power',
-                question: 'Welche Bereiche funktionieren nicht?',
-                type: 'multiple-choice',
-                options: [
-                    {
-                        id: 'kitchen_area',
-                        text: 'Küche (Steckdosen, Geräte)',
-                        next: 'elec_kitchen_check'
-                    },
-                    {
-                        id: 'bedroom_area',
-                        text: 'Schlafbereich',
-                        next: 'elec_bedroom_check'
-                    },
-                    {
-                        id: 'bathroom_area',
-                        text: 'Badezimmer',
-                        next: 'elec_bathroom_check'
-                    },
-                    {
-                        id: 'exterior_lights',
-                        text: 'Außenbeleuchtung',
-                        next: 'elec_exterior_check'
-                    }
-                ]
-            },
-            
-            elec_lights_check: {
-                id: 'elec_lights_check',
-                question: 'Welche Art von Beleuchtungsproblem haben Sie?',
+
+            handbook_systems: {
+                id: 'handbook_systems',
+                question: 'Welches System möchten Sie verstehen?',
                 type: 'single-choice',
                 options: [
                     {
-                        id: 'all_lights_off',
-                        text: 'Alle Lichter funktionieren nicht',
-                        next: 'elec_lighting_circuit'
+                        id: 'electrical_basics',
+                        text: '12V und 230V Stromsysteme',
+                        next: 'handbook_electrical_system'
                     },
                     {
-                        id: 'some_lights_off',
-                        text: 'Nur bestimmte Lichter funktionieren nicht',
-                        next: 'elec_individual_lights'
+                        id: 'water_basics',
+                        text: 'Wasser- und Abwassersystem',
+                        next: 'handbook_water_system'
                     },
                     {
-                        id: 'lights_dim',
-                        text: 'Lichter sind schwach/dimm',
-                        next: 'elec_voltage_drop'
+                        id: 'gas_basics',
+                        text: 'Gassystem und Sicherheit',
+                        next: 'handbook_gas_system'
                     },
                     {
-                        id: 'lights_flicker',
-                        text: 'Lichter flackern',
-                        next: 'elec_connection_loose'
+                        id: 'heating_cooling',
+                        text: 'Heizung und Klimaanlage',
+                        next: 'handbook_climate_system'
                     }
                 ]
             },
-            
-            elec_battery_check: {
-                id: 'elec_battery_check',
-                question: 'Führen Sie eine Batterieprüfung durch:',
+
+            handbook_electrical_system: {
+                id: 'handbook_electrical_system',
+                question: 'Grundlagen des Stromsystems',
+                type: 'step-by-step',
+                instructions: [
+                    'Verstehen Sie die zwei Hauptstromkreise in Ihrem Trailer'
+                ],
+                steps: [
+                    {
+                        title: '12V System (Bordbatterie)',
+                        content: 'Versorgt Beleuchtung, Wasserpumpe, Lüfter und kleinere Geräte. Lädt während der Fahrt oder über Solaranlage'
+                    },
+                    {
+                        title: '230V System (Wechselrichter/Landstrom)',
+                        content: 'Für größere Geräte wie Mikrowelle, Steckdosen. Über Campingplatz oder Wechselrichter'
+                    },
+                    {
+                        title: 'Batterietypen verstehen',
+                        content: 'AGM, Gel oder Lithium - jeder Typ hat andere Anforderungen an Ladung und Pflege'
+                    },
+                    {
+                        title: 'Sicherungen und Schalter',
+                        content: 'Lernen Sie die Verteilerkästen kennen und wo welche Sicherung sitzt'
+                    }
+                ],
+                next: 'solution_electrical_understood'
+            },
+
+            handbook_safety: {
+                id: 'handbook_safety',
+                question: 'Sicherheitscheck vor der Abfahrt',
                 type: 'checklist',
                 instructions: [
-                    'Öffnen Sie das Batteriefach',
-                    'Prüfen Sie die 12V-Bordbatterie',
-                    'VORSICHT: Tragen Sie Handschuhe und Schutzbrille'
+                    'Diese Checks sollten Sie vor jeder Fahrt durchführen',
+                    'Sicherheit geht vor - nehmen Sie sich die Zeit!'
                 ],
                 items: [
                     {
-                        id: 'battery_connections',
-                        text: 'Batteriekabel sind fest angezogen',
+                        id: 'coupling_check',
+                        text: 'Kupplung richtig eingerastet und Sicherheitskette befestigt',
                         critical: true
                     },
                     {
-                        id: 'no_corrosion',
-                        text: 'Keine Korrosion an den Anschlüssen',
-                        action: 'clean_battery_terminals'
+                        id: 'lights_check',
+                        text: 'Alle Lichter funktionieren (Blinker, Bremslicht, Rücklicht)',
+                        critical: true
                     },
                     {
-                        id: 'battery_water_level',
-                        text: 'Batteriesäure-Niveau ist ausreichend',
-                        warning: 'Nur bei wartbaren Batterien prüfen'
+                        id: 'tire_pressure',
+                        text: 'Reifendruck und Profiltiefe in Ordnung',
+                        critical: true
                     },
                     {
-                        id: 'battery_age',
-                        text: 'Batterie ist nicht älter als 3-5 Jahre',
-                        info: 'Prüfen Sie das Herstellungsdatum'
+                        id: 'load_secured',
+                        text: 'Ladung gesichert, nichts kann verrutschen',
+                        critical: true
+                    },
+                    {
+                        id: 'stabilizers_up',
+                        text: 'Stützräder und Stabilisatoren hochgekurbelt',
+                        critical: true
+                    },
+                    {
+                        id: 'windows_closed',
+                        text: 'Fenster und Dachluken geschlossen',
+                        warning: 'Offene Luken können bei Fahrt beschädigt werden'
+                    },
+                    {
+                        id: 'gas_off',
+                        text: 'Gashauptventil geschlossen',
+                        critical: true,
+                        warning: 'Niemals mit offenem Gasventil fahren!'
                     }
                 ],
-                next: 'elec_battery_voltage'
+                next: 'solution_safety_complete'
             }
         },
-        
+
         solutions: {
-            solution_connect_power: {
-                id: 'solution_connect_power',
-                type: 'step-by-step',
-                title: 'Stromversorgung anschließen',
-                severity: 'info',
-                steps: [
-                    {
-                        title: 'Stromkabel prüfen',
-                        content: 'Stellen Sie sicher, dass das 30A/50A-Stromkabel unbeschädigt ist',
-                        image: 'power-cable.jpg'
-                    },
-                    {
-                        title: 'Anschluss am Campingplatz',
-                        content: 'Verbinden Sie das Kabel fest mit der Stromstation',
-                        warning: 'Schalten Sie zuerst den Hauptschalter aus!'
-                    },
-                    {
-                        title: 'Hauptschalter einschalten',
-                        content: 'Schalten Sie den Hauptschalter am Verteilerkasten ein'
-                    }
+            solution_first_steps_complete: {
+                id: 'solution_first_steps_complete',
+                type: 'info',
+                title: 'Grundlagen erfolgreich erlernt!',
+                severity: 'success',
+                message: 'Sie haben die wichtigsten Grundlagen Ihres Trailers kennengelernt.',
+                nextSteps: [
+                    'Machen Sie eine erste kurze Testfahrt in vertrauter Umgebung',
+                    'Üben Sie das Rangieren auf einem leeren Parkplatz',
+                    'Lesen Sie Ihr spezifisches Fahrzeughandbuch',
+                    'Bei Fragen kontaktieren Sie unseren Service'
                 ],
-                nextSteps: ['Testen Sie die Stromversorgung', 'Bei weiteren Problemen: Elektriker kontaktieren']
-            },
-            
-            solution_call_electrician: {
-                id: 'solution_call_electrician',
-                type: 'emergency',
-                title: 'Fachmann kontaktieren',
-                severity: 'warning',
-                message: 'Für weitere Diagnosen wird spezielles Equipment benötigt. Kontaktieren Sie einen qualifizierten Elektriker.',
                 contacts: [
                     {
                         name: 'Truckshop Service-Hotline',
                         phone: '+49 (0) 123 456789',
                         hours: 'Mo-Fr: 8-18 Uhr, Sa: 9-14 Uhr'
                     }
-                ],
-                safetyTips: [
-                    'Schalten Sie den Hauptstrom aus',
-                    'Berühren Sie keine freiliegenden Kabel',
-                    'Verwenden Sie keine beschädigten Geräte'
+                ]
+            },
+
+            solution_electrical_understood: {
+                id: 'solution_electrical_understood',
+                type: 'info',
+                title: 'Stromsystem verstanden!',
+                severity: 'info',
+                message: 'Sie kennen jetzt die Grundlagen Ihres Stromsystems.',
+                nextSteps: [
+                    'Schauen Sie in Ihr Fahrzeughandbuch für spezifische Details',
+                    'Machen Sie sich mit den Schaltern vertraut',
+                    'Lernen Sie, den Batteriezustand zu prüfen',
+                    'Bei technischen Problemen nutzen Sie unsere Problemlösung'
                 ]
             }
         }
     },
-    
-    water: {
-        id: 'water',
-        title: 'Wasser & Sanitär',
-        icon: 'fas fa-tint',
-        color: '#0ea5e9',
-        description: 'Wasserpumpe, Leitungen, Toilette, Dusche und Abwassersysteme',
-        
+
+    maintenance: {
+        id: 'maintenance',
+        title: 'Wartung & Pflege',
+        icon: 'fas fa-tools',
+        color: '#059669',
+        description: 'Regelmäßige Wartung für Langlebigkeit und Zuverlässigkeit',
+
         tree: {
-            id: 'water_start',
-            question: 'Welches Wasserproblem tritt auf?',
+            id: 'maintenance_start',
+            question: 'Welche Art von Wartung benötigen Sie?',
             type: 'single-choice',
             options: [
                 {
-                    id: 'no_water',
-                    text: 'Kein Wasser aus den Hähnen',
-                    next: 'water_no_flow'
+                    id: 'regular_maintenance',
+                    text: 'Regelmäßige Wartungsarbeiten',
+                    next: 'maintenance_regular'
                 },
                 {
-                    id: 'low_pressure',
-                    text: 'Niedriger Wasserdruck',
-                    next: 'water_pressure_check'
+                    id: 'seasonal_maintenance',
+                    text: 'Saisonale Wartung (Frühjahr/Herbst)',
+                    next: 'maintenance_seasonal'
                 },
                 {
-                    id: 'pump_noise',
-                    text: 'Wasserpumpe macht Geräusche',
-                    next: 'water_pump_noise'
+                    id: 'cleaning_care',
+                    text: 'Reinigung & Pflege',
+                    next: 'maintenance_cleaning'
                 },
                 {
-                    id: 'toilet_issue',
-                    text: 'Toiletten-Problem',
-                    next: 'water_toilet_check'
+                    id: 'winter_storage',
+                    text: 'Winterfestmachung & Einlagerung',
+                    next: 'maintenance_winter'
                 },
                 {
-                    id: 'leak_issue',
-                    text: 'Wasserleck/Undichtigkeit',
-                    next: 'water_leak_locate'
+                    id: 'maintenance_schedule',
+                    text: 'Wartungsplan & Checklisten',
+                    next: 'maintenance_schedule'
                 }
             ]
         },
-        
+
         steps: {
-            water_no_flow: {
-                id: 'water_no_flow',
-                question: 'Grundlegende Wasserversorgung prüfen:',
+            maintenance_regular: {
+                id: 'maintenance_regular',
+                question: 'Regelmäßige Wartungsarbeiten',
                 type: 'checklist',
                 instructions: [
-                    'Prüfen Sie die Wasserversorgung Schritt für Schritt',
+                    'Diese Arbeiten sollten regelmäßig durchgeführt werden',
+                    'Häufigkeit abhängig von Nutzung - siehe Handbuch'
+                ],
+                items: [
+                    {
+                        id: 'tire_inspection',
+                        text: 'Reifen auf Verschleiß und Beschädigungen prüfen',
+                        info: 'Alle 3 Monate oder vor längeren Fahrten'
+                    },
+                    {
+                        id: 'battery_maintenance',
+                        text: 'Batterie prüfen und Pole reinigen',
+                        info: 'Monatlich bei regelmäßiger Nutzung'
+                    },
+                    {
+                        id: 'water_system_flush',
+                        text: 'Wassersystem spülen und desinfizieren',
+                        info: 'Alle 3-6 Monate je nach Nutzung'
+                    },
+                    {
+                        id: 'gas_system_check',
+                        text: 'Gasanlage auf Dichtheit prüfen lassen',
+                        warning: 'Jährlich durch Fachbetrieb - gesetzlich vorgeschrieben!',
+                        critical: true
+                    },
+                    {
+                        id: 'seals_inspection',
+                        text: 'Dichtungen an Fenstern und Türen kontrollieren',
+                        info: 'Vor und nach der Saison'
+                    },
+                    {
+                        id: 'brakes_check',
+                        text: 'Bremsen prüfen lassen',
+                        info: 'Jährlich oder bei Auffälligkeiten'
+                    }
+                ],
+                next: 'solution_maintenance_plan'
+            },
+
+            maintenance_winter: {
+                id: 'maintenance_winter',
+                question: 'Winterfestmachung - Schritt für Schritt',
+                type: 'step-by-step',
+                instructions: [
+                    'Schützen Sie Ihren Trailer vor Frostschäden',
+                    'Gründliche Vorbereitung verhindert teure Reparaturen'
+                ],
+                steps: [
+                    {
+                        title: 'Wassersystem komplett entleeren',
+                        content: 'Alle Wasserleitungen, Tanks und Boiler vollständig entleeren und trocknen',
+                        warning: 'Auch kleinste Wasserreste können zu Frostschäden führen'
+                    },
+                    {
+                        title: 'Frostschutzmittel einfüllen',
+                        content: 'Spezielle Frostschutzmittel in Leitungen und Fallen einfüllen',
+                        info: 'Nur für Wohnmobile geeignete Mittel verwenden'
+                    },
+                    {
+                        title: 'Batterie ausbauen oder laden',
+                        content: 'Batterie entweder ausbauen und frostfrei lagern oder regelmäßig laden',
+                        info: 'Tiefentladung unbedingt vermeiden'
+                    },
+                    {
+                        title: 'Gasflaschen leeren und ausbauen',
+                        content: 'Alle Gasflaschen entfernen und fachgerecht lagern'
+                    },
+                    {
+                        title: 'Trailer abdecken oder einlagern',
+                        content: 'UV-Schutz und Witterungsschutz für Lack und Dichtungen'
+                    }
+                ],
+                next: 'solution_winter_prepared'
+            }
+        },
+
+        solutions: {
+            solution_maintenance_plan: {
+                id: 'solution_maintenance_plan',
+                type: 'info',
+                title: 'Wartungsplan erstellt',
+                severity: 'success',
+                message: 'Regelmäßige Wartung verlängert die Lebensdauer erheblich.',
+                nextSteps: [
+                    'Erstellen Sie einen persönlichen Wartungskalender',
+                    'Dokumentieren Sie alle durchgeführten Arbeiten',
+                    'Bei technischen Arbeiten qualifizierten Service beauftragen',
+                    'Garantiebestimmungen beachten'
+                ]
+            }
+        }
+    },
+
+    troubleshooting: {
+        id: 'troubleshooting',
+        title: 'Problemlösung & Reparaturen',
+        icon: 'fas fa-wrench',
+        color: '#dc2626',
+        description: 'Schnelle Hilfe wenn etwas nicht funktioniert',
+
+        tree: {
+            id: 'trouble_start',
+            question: 'In welchem Bereich liegt das Problem?',
+            type: 'single-choice',
+            options: [
+                {
+                    id: 'electrical_problem',
+                    text: 'Strom & Elektrik',
+                    next: 'trouble_electrical'
+                },
+                {
+                    id: 'water_problem',
+                    text: 'Wasser & Sanitär',
+                    next: 'trouble_water'
+                },
+                {
+                    id: 'gas_heating_problem',
+                    text: 'Gas & Heizung',
+                    next: 'trouble_gas'
+                },
+                {
+                    id: 'mechanical_problem',
+                    text: 'Fahrwerk & Mechanik',
+                    next: 'trouble_mechanical'
+                },
+                {
+                    id: 'appliance_problem',
+                    text: 'Geräte & Ausstattung',
+                    next: 'trouble_appliances'
+                }
+            ]
+        },
+
+        steps: {
+            trouble_electrical: {
+                id: 'trouble_electrical',
+                question: 'Welches elektrische Problem haben Sie?',
+                type: 'single-choice',
+                options: [
+                    {
+                        id: 'no_power_at_all',
+                        text: 'Komplett kein Strom',
+                        next: 'electrical_no_power'
+                    },
+                    {
+                        id: 'battery_empty_fast',
+                        text: 'Batterie wird schnell leer',
+                        next: 'electrical_battery_drain'
+                    },
+                    {
+                        id: 'fuse_keeps_blowing',
+                        text: 'Sicherungen fallen ständig raus',
+                        next: 'electrical_fuse_problem'
+                    },
+                    {
+                        id: 'lights_not_working',
+                        text: 'Beleuchtung funktioniert nicht',
+                        next: 'electrical_lights'
+                    }
+                ]
+            },
+
+            electrical_no_power: {
+                id: 'electrical_no_power',
+                question: 'Grundlegende Stromversorgung prüfen',
+                type: 'checklist',
+                severity: 'warning',
+                instructions: [
+                    'Prüfen Sie systematisch alle Stromquellen',
                     'Beginnen Sie mit den einfachsten Ursachen'
+                ],
+                items: [
+                    {
+                        id: 'main_switch_on',
+                        text: 'Hauptschalter ist eingeschaltet',
+                        critical: true
+                    },
+                    {
+                        id: 'battery_connected',
+                        text: 'Batterie ist angeschlossen und geladen',
+                        critical: true,
+                        info: 'Spannung sollte über 12V liegen'
+                    },
+                    {
+                        id: 'shore_power_connected',
+                        text: 'Landstrom richtig angeschlossen (falls verfügbar)',
+                        info: 'Stecker fest in Steckdose und am Trailer'
+                    },
+                    {
+                        id: 'main_fuses_ok',
+                        text: 'Hauptsicherungen sind nicht ausgelöst',
+                        warning: 'Nur bei ausgeschaltetem Strom prüfen'
+                    }
+                ],
+                next: 'solution_electrical_basic_check'
+            },
+
+            trouble_water: {
+                id: 'trouble_water',
+                question: 'Welches Wasserproblem haben Sie?',
+                type: 'single-choice',
+                options: [
+                    {
+                        id: 'no_water_flow',
+                        text: 'Kein Wasser aus den Hähnen',
+                        next: 'water_no_flow'
+                    },
+                    {
+                        id: 'low_water_pressure',
+                        text: 'Sehr niedriger Wasserdruck',
+                        next: 'water_low_pressure'
+                    },
+                    {
+                        id: 'pump_running_constantly',
+                        text: 'Wasserpumpe läuft ständig',
+                        next: 'water_pump_constant'
+                    },
+                    {
+                        id: 'toilet_not_flushing',
+                        text: 'Toilette spült nicht richtig',
+                        next: 'water_toilet_problem'
+                    }
+                ]
+            },
+
+            water_no_flow: {
+                id: 'water_no_flow',
+                question: 'Wasserversorgung Grundcheck',
+                type: 'checklist',
+                instructions: [
+                    'Prüfen Sie die Wasserversorgung Schritt für Schritt'
                 ],
                 items: [
                     {
                         id: 'water_tank_full',
                         text: 'Wassertank ist gefüllt (mindestens 1/4)',
-                        critical: true,
-                        action: 'fill_water_tank'
+                        critical: true
                     },
                     {
                         id: 'pump_switch_on',
@@ -295,222 +509,45 @@ const troubleshootingData = {
                     {
                         id: 'pump_fuse_ok',
                         text: 'Sicherung der Wasserpumpe ist intakt',
-                        action: 'check_pump_fuse'
+                        critical: true
                     },
                     {
-                        id: 'water_heater_bypass',
-                        text: 'Warmwasserbereiter ist nicht im Bypass-Modus'
+                        id: 'pump_primed',
+                        text: 'Wasserpumpe wurde entlüftet',
+                        info: 'Hähne öffnen und Pumpe laufen lassen'
                     }
                 ],
-                next: 'water_pump_prime'
-            },
-            
-            water_pump_prime: {
-                id: 'water_pump_prime',
-                question: 'Wasserpumpe entlüften (Prime):',
-                type: 'step-by-step',
-                instructions: [
-                    'Die Pumpe muss möglicherweise entlüftet werden',
-                    'Folgen Sie diesen Schritten genau'
-                ],
-                steps: [
-                    {
-                        title: 'Alle Wasserhähne öffnen',
-                        content: 'Öffnen Sie alle Heiß- und Kaltwasserhähne vollständig'
-                    },
-                    {
-                        title: 'Pumpe 2-3 Minuten laufen lassen',
-                        content: 'Lassen Sie die Pumpe arbeiten, auch wenn noch kein Wasser kommt'
-                    },
-                    {
-                        title: 'Auf Wasserfluss warten',
-                        content: 'Warten Sie, bis Wasser gleichmäßig aus allen Hähnen fließt'
-                    },
-                    {
-                        title: 'Hähne einzeln schließen',
-                        content: 'Schließen Sie die Hähne einer nach dem anderen'
-                    }
-                ],
-                next: 'water_flow_test'
-            },
-            
-            water_pressure_check: {
-                id: 'water_pressure_check',
-                question: 'Wo tritt der niedrige Wasserdruck auf?',
-                type: 'multiple-choice',
-                options: [
-                    {
-                        id: 'all_taps_low',
-                        text: 'Alle Wasserhähne betroffen',
-                        next: 'water_system_pressure'
-                    },
-                    {
-                        id: 'hot_water_only',
-                        text: 'Nur Warmwasser betroffen',
-                        next: 'water_heater_check'
-                    },
-                    {
-                        id: 'kitchen_only',
-                        text: 'Nur Küche betroffen',
-                        next: 'water_kitchen_filter'
-                    },
-                    {
-                        id: 'shower_only',
-                        text: 'Nur Dusche betroffen',
-                        next: 'water_shower_head'
-                    }
-                ]
-            },
-            
-            water_toilet_check: {
-                id: 'water_toilet_check',
-                question: 'Welches Toiletten-Problem liegt vor?',
-                type: 'single-choice',
-                options: [
-                    {
-                        id: 'toilet_wont_flush',
-                        text: 'Toilette spült nicht',
-                        next: 'toilet_flush_system'
-                    },
-                    {
-                        id: 'toilet_leaks',
-                        text: 'Toilette leckt',
-                        next: 'toilet_leak_check'
-                    },
-                    {
-                        id: 'toilet_clogged',
-                        text: 'Toilette ist verstopft',
-                        next: 'toilet_unclog'
-                    },
-                    {
-                        id: 'toilet_smells',
-                        text: 'Unangenehme Gerüche',
-                        next: 'toilet_ventilation'
-                    }
-                ]
+                next: 'solution_water_basic_check'
             }
         },
-        
+
         solutions: {
-            solution_fill_tank: {
-                id: 'solution_fill_tank',
+            solution_electrical_basic_check: {
+                id: 'solution_electrical_basic_check',
                 type: 'step-by-step',
-                title: 'Wassertank auffüllen',
+                title: 'Stromversorgung wiederherstellen',
                 severity: 'info',
                 steps: [
                     {
-                        title: 'Tankeinfüllstutzen finden',
-                        content: 'Lokalisieren Sie den Wassertank-Einfüllstutzen (meist außen)'
+                        title: 'Batteriespannung messen',
+                        content: 'Verwenden Sie ein Multimeter - unter 12V ist die Batterie zu schwach'
                     },
                     {
-                        title: 'Sauberes Wasser verwenden',
-                        content: 'Verwenden Sie nur Trinkwasser oder gefiltertes Wasser'
+                        title: 'Batterie laden',
+                        content: 'Schließen Sie Landstrom an oder fahren Sie eine Weile um zu laden'
                     },
                     {
-                        title: 'Tank nicht überfüllen',
-                        content: 'Füllen Sie bis der Überlauf anzeigt, dass der Tank voll ist'
+                        title: 'Sicherungen einzeln prüfen',
+                        content: 'Schauen Sie in den Sicherungskasten und tauschen defekte Sicherungen'
                     }
                 ],
-                tips: [
-                    'Prüfen Sie regelmäßig den Wasserstand',
-                    'Verwenden Sie einen Wasserfilter am Einlass'
-                ]
-            }
-        }
-    },
-    
-    heating: {
-        id: 'heating',
-        title: 'Heizung & Gas',
-        icon: 'fas fa-fire',
-        color: '#dc2626',
-        description: 'Gasheizung, Propangas, Warmwasser und Klimaanlage',
-        
-        tree: {
-            id: 'heating_start',
-            question: 'Welches Heizungs-/Gas-Problem haben Sie?',
-            type: 'single-choice',
-            options: [
-                {
-                    id: 'no_heat',
-                    text: 'Heizung funktioniert nicht',
-                    next: 'heating_no_heat_check'
-                },
-                {
-                    id: 'no_hot_water',
-                    text: 'Kein warmes Wasser',
-                    next: 'heating_hot_water_check'
-                },
-                {
-                    id: 'gas_smell',
-                    text: 'Gasgeruch',
-                    next: 'gas_safety_check'
-                },
-                {
-                    id: 'ac_not_cooling',
-                    text: 'Klimaanlage kühlt nicht',
-                    next: 'ac_cooling_check'
-                }
-            ]
-        },
-        
-        steps: {
-            gas_safety_check: {
-                id: 'gas_safety_check',
-                question: 'GASGERUCH ERKANNT - SICHERHEITSMASSNAHMEN',
-                type: 'emergency-checklist',
-                severity: 'danger',
-                instructions: [
-                    'SOFORT handeln - Gasgeruch ist gefährlich!',
-                    'Befolgen Sie diese Schritte genau und schnell'
-                ],
-                items: [
-                    {
-                        id: 'no_flames_sparks',
-                        text: 'KEINE Flammen, Funken oder elektrische Schalter betätigen',
-                        critical: true
-                    },
-                    {
-                        id: 'turn_off_gas',
-                        text: 'Gashauptventil sofort schließen',
-                        critical: true
-                    },
-                    {
-                        id: 'ventilate_area',
-                        text: 'Alle Fenster und Türen öffnen',
-                        critical: true
-                    },
-                    {
-                        id: 'evacuate_if_strong',
-                        text: 'Bei starkem Geruch: Wohntrailer verlassen',
-                        critical: true
-                    }
-                ],
-                next: 'solution_gas_emergency'
-            }
-        },
-        
-        solutions: {
-            solution_gas_emergency: {
-                id: 'solution_gas_emergency',
-                type: 'emergency',
-                title: 'Gas-Notfall Protokoll',
-                severity: 'danger',
-                message: 'Bei Gasgeruch besteht akute Explosionsgefahr. Handeln Sie sofort!',
-                immediateActions: [
-                    'Gashauptventil schließen',
-                    'Wohntrailer verlassen',
-                    'Mindestens 15 Meter Abstand halten',
-                    'Professionelle Hilfe rufen'
+                nextSteps: [
+                    'Bei wiederholten Problemen Service kontaktieren',
+                    'Batteriezustand professionell prüfen lassen'
                 ],
                 contacts: [
                     {
-                        name: 'Gasnotdienst',
-                        phone: '112',
-                        available: '24/7 Notfall'
-                    },
-                    {
-                        name: 'Truckshop Gas-Service',
+                        name: 'Truckshop Service',
                         phone: '+49 (0) 123 456789',
                         hours: 'Mo-Fr: 8-18 Uhr'
                     }
@@ -518,139 +555,353 @@ const troubleshootingData = {
             }
         }
     },
-    
-    mechanical: {
-        id: 'mechanical',
-        title: 'Mechanik',
-        icon: 'fas fa-cog',
-        color: '#6b7280',
-        description: 'Achsen, Reifen, Bremsen, Kupplung und mechanische Probleme',
-        
+
+    travel: {
+        id: 'travel',
+        title: 'Reise & Unterwegs',
+        icon: 'fas fa-route',
+        color: '#7c3aed',
+        description: 'Tipps für entspanntes Reisen und Camping',
+
         tree: {
-            id: 'mech_start',
-            question: 'Welches mechanische Problem tritt auf?',
+            id: 'travel_start',
+            question: 'Womit können wir Ihnen helfen?',
             type: 'single-choice',
             options: [
                 {
-                    id: 'tire_problem',
-                    text: 'Reifen-Problem',
-                    next: 'mech_tire_check'
+                    id: 'campsite_setup',
+                    text: 'Aufbau am Campingplatz',
+                    next: 'travel_setup'
                 },
                 {
-                    id: 'brake_issue',
-                    text: 'Bremsen-Problem',
-                    next: 'mech_brake_check'
+                    id: 'driving_tips',
+                    text: 'Fahren mit Anhänger',
+                    next: 'travel_driving'
                 },
                 {
-                    id: 'hitch_problem',
-                    text: 'Kupplungs-Problem',
-                    next: 'mech_hitch_check'
+                    id: 'comfort_optimization',
+                    text: 'Komfort optimieren',
+                    next: 'travel_comfort'
                 },
                 {
-                    id: 'leveling_issue',
-                    text: 'Nivellierung/Stützen',
-                    next: 'mech_leveling_check'
+                    id: 'packing_tips',
+                    text: 'Richtig packen und beladen',
+                    next: 'travel_packing'
                 }
             ]
         },
-        
+
         steps: {
-            mech_tire_check: {
-                id: 'mech_tire_check',
-                question: 'Reifen-Inspektion durchführen:',
+            travel_setup: {
+                id: 'travel_setup',
+                question: 'Aufbau am Campingplatz - Schritt für Schritt',
+                type: 'step-by-step',
+                instructions: [
+                    'So richten Sie Ihren Platz optimal ein'
+                ],
+                steps: [
+                    {
+                        title: 'Stellplatz begutachten',
+                        content: 'Prüfen Sie den Untergrund und die Neigung bevor Sie rangieren'
+                    },
+                    {
+                        title: 'Trailer abstellen und nivellieren',
+                        content: 'Stützrad und Stabilisatoren ausfahren, Wasserwaage verwenden'
+                    },
+                    {
+                        title: 'Strom und Wasser anschließen',
+                        content: 'Landstrom zuerst am Platz, dann am Trailer anschließen'
+                    },
+                    {
+                        title: 'Vorzelt oder Markise aufbauen',
+                        content: 'Bei Wind besonders auf sichere Befestigung achten'
+                    }
+                ],
+                next: 'solution_setup_complete'
+            },
+
+            travel_driving: {
+                id: 'travel_driving',
+                question: 'Fahrtipps für Anhänger',
                 type: 'checklist',
                 instructions: [
-                    'Prüfen Sie alle Reifen gründlich',
-                    'Verwenden Sie einen Reifendruckmesser',
-                    'Bei Unsicherheit: Fachmann konsultieren'
+                    'Diese Tipps helfen Ihnen beim sicheren Fahren'
                 ],
                 items: [
                     {
-                        id: 'tire_pressure',
-                        text: 'Reifendruck entspricht den Herstellerangaben',
-                        critical: true,
-                        info: 'Angaben meist auf Reifenflanke oder Türschild'
+                        id: 'speed_limit',
+                        text: 'Geschwindigkeitsbegrenzungen beachten (meist 80 km/h)',
+                        critical: true
                     },
                     {
-                        id: 'tire_tread',
-                        text: 'Profiltiefe ist ausreichend (min. 1,6mm)',
-                        action: 'measure_tread_depth'
+                        id: 'longer_braking',
+                        text: 'Längeren Bremsweg einkalkulieren',
+                        critical: true
                     },
                     {
-                        id: 'no_tire_damage',
-                        text: 'Keine Schnitte, Beulen oder Fremdkörper',
-                        warning: 'Beschädigte Reifen sofort ersetzen'
+                        id: 'mirror_adjustment',
+                        text: 'Spiegel richtig einstellen für toten Winkel',
+                        info: 'Zusatzspiegel können hilfreich sein'
                     },
                     {
-                        id: 'tire_age',
-                        text: 'Reifen sind nicht älter als 6 Jahre',
-                        info: 'DOT-Nummer auf der Reifenflanke prüfen'
+                        id: 'curve_speed',
+                        text: 'In Kurven langsamer fahren (Schlingergefahr)',
+                        warning: 'Besonders bei Seitenwind vorsichtig sein'
+                    },
+                    {
+                        id: 'overtaking',
+                        text: 'Überholmanöver sorgfältig planen',
+                        info: 'Mehr Zeit und Strecke benötigt'
                     }
                 ],
-                next: 'mech_tire_action'
+                next: 'solution_driving_safe'
+            }
+        },
+
+        solutions: {
+            solution_setup_complete: {
+                id: 'solution_setup_complete',
+                type: 'info',
+                title: 'Campingplatz perfekt eingerichtet!',
+                severity: 'success',
+                message: 'Ihr Trailer steht sicher und komfortabel.',
+                nextSteps: [
+                    'Alle Funktionen testen (Strom, Wasser, Gas)',
+                    'Bei Problemen Platzwart informieren',
+                    'Wetter im Auge behalten für Sturmwarnungen'
+                ]
             }
         }
     },
-    
-    appliances: {
-        id: 'appliances',
-        title: 'Geräte',
-        icon: 'fas fa-blender',
-        color: '#059669',
-        description: 'Kühlschrank, Mikrowelle, Ofen und andere Haushaltsgeräte',
-        
+
+    seasonal: {
+        id: 'seasonal',
+        title: 'Saisonales',
+        icon: 'fas fa-calendar-alt',
+        color: '#ea580c',
+        description: 'Saisonale Tipps und jahreszeitliche Wartung',
+
         tree: {
-            id: 'appliance_start',
-            question: 'Welches Gerät bereitet Probleme?',
+            id: 'seasonal_start',
+            question: 'Welche Jahreszeit steht bevor?',
             type: 'single-choice',
             options: [
                 {
-                    id: 'fridge_issue',
-                    text: 'Kühlschrank kühlt nicht',
-                    next: 'appliance_fridge_check'
+                    id: 'spring_activation',
+                    text: 'Frühjahr - Inbetriebnahme',
+                    next: 'seasonal_spring'
                 },
                 {
-                    id: 'microwave_issue',
-                    text: 'Mikrowelle funktioniert nicht',
-                    next: 'appliance_microwave_check'
+                    id: 'summer_tips',
+                    text: 'Sommer - Hitze & Komfort',
+                    next: 'seasonal_summer'
                 },
                 {
-                    id: 'ac_issue',
-                    text: 'Klimaanlage-Problem',
-                    next: 'appliance_ac_check'
+                    id: 'autumn_preparation',
+                    text: 'Herbst - Saisonende vorbereiten',
+                    next: 'seasonal_autumn'
+                },
+                {
+                    id: 'winter_storage',
+                    text: 'Winter - Einlagerung & Schutz',
+                    next: 'seasonal_winter'
                 }
             ]
+        },
+
+        steps: {
+            seasonal_summer: {
+                id: 'seasonal_summer',
+                question: 'Sommer-Tipps für heiße Tage',
+                type: 'checklist',
+                instructions: [
+                    'So bleiben Sie auch bei Hitze komfortabel'
+                ],
+                items: [
+                    {
+                        id: 'shade_parking',
+                        text: 'Stellplatz im Schatten wählen',
+                        info: 'Reduziert Aufheizung erheblich'
+                    },
+                    {
+                        id: 'ventilation_optimize',
+                        text: 'Querlüftung durch geöffnete Fenster',
+                        info: 'Dachluken für warme Luft, Fenster für kühle Luft'
+                    },
+                    {
+                        id: 'awning_use',
+                        text: 'Markise ausfahren für zusätzlichen Schatten',
+                        warning: 'Bei Wind rechtzeitig einfahren'
+                    },
+                    {
+                        id: 'refrigerator_efficiency',
+                        text: 'Kühlschrank nicht überlasten',
+                        info: 'Bei Hitze braucht er mehr Energie'
+                    },
+                    {
+                        id: 'water_supply',
+                        text: 'Ausreichend Trinkwasser mitführen',
+                        info: 'Der Verbrauch steigt bei Hitze'
+                    }
+                ],
+                next: 'solution_summer_comfort'
+            }
+        },
+
+        solutions: {
+            solution_summer_comfort: {
+                id: 'solution_summer_comfort',
+                type: 'info',
+                title: 'Perfekt für den Sommer gerüstet!',
+                severity: 'success',
+                message: 'Mit diesen Tipps überstehen Sie auch heiße Tage komfortabel.',
+                nextSteps: [
+                    'Zusätzliche Ventilatoren können helfen',
+                    'Eiswürfel für Getränke nicht vergessen',
+                    'Siesta in der heißesten Zeit einlegen'
+                ]
+            }
         }
     },
-    
-    other: {
-        id: 'other',
-        title: 'Sonstiges',
-        icon: 'fas fa-question',
-        color: '#7c3aed',
-        description: 'Andere Probleme, Wartung und allgemeine Fragen',
-        
+
+    service: {
+        id: 'service',
+        title: 'Service & Kontakt',
+        icon: 'fas fa-headset',
+        color: '#1f2937',
+        description: 'Professionelle Hilfe und Kontaktmöglichkeiten',
+
         tree: {
-            id: 'other_start',
-            question: 'Welche Art von Problem haben Sie?',
+            id: 'service_start',
+            question: 'Wie können wir Ihnen helfen?',
             type: 'single-choice',
             options: [
                 {
-                    id: 'maintenance',
-                    text: 'Wartungs-Fragen',
-                    next: 'other_maintenance'
+                    id: 'when_call_service',
+                    text: 'Wann sollte ich den Service rufen?',
+                    next: 'service_when_to_call'
                 },
                 {
-                    id: 'setup_help',
-                    text: 'Aufbau/Setup-Hilfe',
-                    next: 'other_setup'
+                    id: 'warranty_info',
+                    text: 'Garantie & Gewährleistung',
+                    next: 'service_warranty'
                 },
                 {
-                    id: 'winterizing',
-                    text: 'Winterfestmachung',
-                    next: 'other_winterize'
+                    id: 'spare_parts',
+                    text: 'Ersatzteile bestellen',
+                    next: 'service_parts'
+                },
+                {
+                    id: 'emergency_contact',
+                    text: 'Notfall-Kontakte',
+                    next: 'service_emergency'
                 }
             ]
+        },
+
+        steps: {
+            service_when_to_call: {
+                id: 'service_when_to_call',
+                question: 'Rufen Sie den Service bei diesen Problemen:',
+                type: 'checklist',
+                severity: 'warning',
+                instructions: [
+                    'Bei diesen Problemen sollten Sie professionelle Hilfe holen'
+                ],
+                items: [
+                    {
+                        id: 'gas_smell',
+                        text: 'Gasgeruch im oder am Trailer',
+                        critical: true,
+                        warning: 'Sofort alle Flammen löschen und Service rufen!'
+                    },
+                    {
+                        id: 'electrical_burning',
+                        text: 'Brandgeruch oder Funkenbildung',
+                        critical: true,
+                        warning: 'Strom sofort abschalten!'
+                    },
+                    {
+                        id: 'structural_damage',
+                        text: 'Schäden an Rahmen oder Aufbau',
+                        critical: true,
+                        info: 'Kann die Verkehrssicherheit betreffen'
+                    },
+                    {
+                        id: 'brake_problems',
+                        text: 'Bremsen funktionieren nicht richtig',
+                        critical: true,
+                        warning: 'Nicht weiterfahren!'
+                    },
+                    {
+                        id: 'repeated_fuse_blowing',
+                        text: 'Sicherungen fallen immer wieder raus',
+                        warning: 'Kann auf ernste elektrische Probleme hindeuten'
+                    }
+                ],
+                next: 'solution_service_contacts'
+            },
+
+            service_emergency: {
+                id: 'service_emergency',
+                question: 'Notfall-Kontakte nach Dringlichkeit',
+                type: 'step-by-step',
+                severity: 'danger',
+                steps: [
+                    {
+                        title: 'Lebensgefahr (Gas, Feuer, Unfall)',
+                        content: 'Feuerwehr: 112 - Sofort anrufen bei akuter Gefahr!',
+                        warning: 'Bei Gasgeruch auch Polizei informieren'
+                    },
+                    {
+                        title: 'Panne oder Defekt unterwegs',
+                        content: 'ADAC oder Pannenhilfe: 22 22 22 - Für Abschleppdienst und Soforthilfe'
+                    },
+                    {
+                        title: 'Technische Probleme (nicht akut)',
+                        content: 'Truckshop Service-Hotline: +49 (0) 123 456789',
+                        info: 'Mo-Fr: 8-18 Uhr, Sa: 9-14 Uhr'
+                    },
+                    {
+                        title: 'Außerhalb Geschäftszeiten',
+                        content: 'Notfall-Service: +49 (0) 987 654321',
+                        info: 'Nur für dringende Fälle - Gebühren können anfallen'
+                    }
+                ],
+                next: 'solution_emergency_prepared'
+            }
+        },
+
+        solutions: {
+            solution_service_contacts: {
+                id: 'solution_service_contacts',
+                type: 'emergency',
+                title: 'Service-Kontakte',
+                severity: 'info',
+                message: 'Speichern Sie diese Nummern in Ihrem Handy für den Notfall.',
+                contacts: [
+                    {
+                        name: 'Notfall (Gas/Feuer)',
+                        phone: '112',
+                        available: '24/7 Rettungsdienste'
+                    },
+                    {
+                        name: 'Truckshop Service',
+                        phone: '+49 (0) 123 456789',
+                        hours: 'Mo-Fr: 8-18 Uhr, Sa: 9-14 Uhr'
+                    },
+                    {
+                        name: 'Pannenhilfe ADAC',
+                        phone: '+49 (0) 22 22 22',
+                        available: '24/7 für Mitglieder'
+                    }
+                ],
+                safetyTips: [
+                    'Bei Gasgeruch: Nie Flammen oder elektrische Schalter betätigen',
+                    'Immer Erste-Hilfe-Set und Feuerlöscher mitführen',
+                    'Notfall-Checkliste griffbereit halten'
+                ]
+            }
         }
     }
 };
