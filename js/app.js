@@ -56,6 +56,14 @@ class TruckshopApp {
         window.addEventListener('resize', this.debounce(() => {
             this.handleResize();
         }, 250));
+        
+        // Cache refresh button
+        document.addEventListener('DOMContentLoaded', () => {
+            const cacheRefreshBtn = document.getElementById('cacheRefreshBtn');
+            if (cacheRefreshBtn) {
+                cacheRefreshBtn.addEventListener('click', () => this.forceAppUpdate());
+            }
+        });
     }
     
     initializeTheme() {
@@ -209,6 +217,69 @@ class TruckshopApp {
     }
     
     // Analytics and Tracking
+    async forceAppUpdate() {
+        const btn = document.getElementById('cacheRefreshBtn');
+        const icon = btn.querySelector('i');
+        
+        try {
+            // Show loading state
+            icon.className = 'fas fa-spinner fa-spin mr-1';
+            btn.disabled = true;
+            
+            // Clear cache and reload
+            if (window.pwaManager) {
+                await window.pwaManager.clearCache();
+            }
+            
+            // Force reload from server
+            window.location.reload(true);
+            
+        } catch (error) {
+            console.error('App update failed:', error);
+            
+            // Reset button state
+            icon.className = 'fas fa-sync-alt mr-1';
+            btn.disabled = false;
+            
+            // Show error message
+            this.showToast('Update fehlgeschlagen. Bitte versuchen Sie es erneut.', 'error');
+        }
+    }
+    
+    showToast(message, type = 'info') {
+        // Create toast notification
+        const toast = document.createElement('div');
+        toast.className = `message-toast ${type}`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'error' ? '#dc2626' : type === 'success' ? '#16a34a' : '#1e40af'};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 300px;
+            word-wrap: break-word;
+        `;
+        toast.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'} mr-3"></i>
+                <span>${message}</span>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 5000);
+    }
+    
     trackPageLoad() {
         const loadTime = performance.now();
         
