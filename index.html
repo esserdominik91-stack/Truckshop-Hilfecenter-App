@@ -114,83 +114,49 @@
             <!-- Problem Categories -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                 <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow" 
-                     onclick="startTroubleshooting('electrical')">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-bolt text-yellow-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Elektrik & Strom</h3>
-                    </div>
-                    <p class="text-truckshop-gray text-sm mb-4">
-                        Probleme mit Stromversorgung, Beleuchtung, Batterien und elektrischen Systemen
-                    </p>
-                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
-                        <span>Diagnose starten</span>
-                        <i class="fas fa-arrow-right ml-2"></i>
-                    </div>
-                </div>
-
-                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
-                     onclick="startTroubleshooting('water')">
+                     onclick="startTroubleshooting('handbook')">
                     <div class="flex items-center mb-4">
                         <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-tint text-blue-600 text-xl"></i>
+                            <i class="fas fa-book-open text-blue-600 text-xl"></i>
                         </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Wasser & Sanitär</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">Handbuch & Einführung</h3>
                     </div>
                     <p class="text-truckshop-gray text-sm mb-4">
-                        Wasserpumpe, Leitungen, Toilette, Dusche und Abwassersysteme
+                        Erste Schritte, Systeme verstehen und sicher bedienen
                     </p>
                     <div class="flex items-center text-truckshop-blue text-sm font-medium">
-                        <span>Diagnose starten</span>
+                        <span>Loslegen</span>
                         <i class="fas fa-arrow-right ml-2"></i>
                     </div>
                 </div>
 
                 <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
-                     onclick="startTroubleshooting('heating')">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-fire text-red-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Heizung & Gas</h3>
-                    </div>
-                    <p class="text-truckshop-gray text-sm mb-4">
-                        Gasheizung, Propangas, Warmwasser und Klimaanlage
-                    </p>
-                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
-                        <span>Diagnose starten</span>
-                        <i class="fas fa-arrow-right ml-2"></i>
-                    </div>
-                </div>
-
-                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
-                     onclick="startTroubleshooting('mechanical')">
-                    <div class="flex items-center mb-4">
-                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-cog text-gray-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Mechanik</h3>
-                    </div>
-                    <p class="text-truckshop-gray text-sm mb-4">
-                        Achsen, Reifen, Bremsen, Kupplung und mechanische Probleme
-                    </p>
-                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
-                        <span>Diagnose starten</span>
-                        <i class="fas fa-arrow-right ml-2"></i>
-                    </div>
-                </div>
-
-                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
-                     onclick="startTroubleshooting('appliances')">
+                     onclick="startTroubleshooting('maintenance')">
                     <div class="flex items-center mb-4">
                         <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-blender text-green-600 text-xl"></i>
+                            <i class="fas fa-tools text-green-600 text-xl"></i>
                         </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Geräte</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">Wartung & Pflege</h3>
                     </div>
                     <p class="text-truckshop-gray text-sm mb-4">
-                        Kühlschrank, Mikrowelle, Ofen und andere Haushaltsgeräte
+                        Regelmäßige Wartung, Saisonvorbereitung und Winterfestmachung
+                    </p>
+                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
+                        <span>Wartung starten</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
+                     onclick="startTroubleshooting('troubleshooting')">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Problem-Lösung & Reparaturen</h3>
+                    </div>
+                    <p class="text-truckshop-gray text-sm mb-4">
+                        Elektrik, Wasser, Mechanik - Probleme systematisch lösen
                     </p>
                     <div class="flex items-center text-truckshop-blue text-sm font-medium">
                         <span>Diagnose starten</span>
@@ -199,18 +165,52 @@
                 </div>
 
                 <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
-                     onclick="startTroubleshooting('other')">
+                     onclick="startTroubleshooting('travel')">
                     <div class="flex items-center mb-4">
                         <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-4">
-                            <i class="fas fa-question text-purple-600 text-xl"></i>
+                            <i class="fas fa-route text-purple-600 text-xl"></i>
                         </div>
-                        <h3 class="text-lg font-semibold text-gray-900">Sonstiges</h3>
+                        <h3 class="text-lg font-semibold text-gray-900">Reise & Unterwegs</h3>
                     </div>
                     <p class="text-truckshop-gray text-sm mb-4">
-                        Andere Probleme, Wartung und allgemeine Fragen
+                        Camping-Setup, Fahrtipps und Komfort-Optimierung
                     </p>
                     <div class="flex items-center text-truckshop-blue text-sm font-medium">
-                        <span>Diagnose starten</span>
+                        <span>Reise-Tipps</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
+                     onclick="startTroubleshooting('seasonal')">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-calendar-alt text-orange-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Saisonales</h3>
+                    </div>
+                    <p class="text-truckshop-gray text-sm mb-4">
+                        Frühling, Sommer, Herbst, Winter - saisonale Tipps und Wartung
+                    </p>
+                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
+                        <span>Saison-Tipps</span>
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </div>
+                </div>
+
+                <div class="category-card bg-white rounded-xl shadow-sm border border-gray-200 p-6 cursor-pointer hover:shadow-md transition-shadow"
+                     onclick="startTroubleshooting('service')">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
+                            <i class="fas fa-phone text-gray-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Service & Kontakt</h3>
+                    </div>
+                    <p class="text-truckshop-gray text-sm mb-4">
+                        Wann zum Service, Notfall-Kontakte und Garantie-Informationen
+                    </p>
+                    <div class="flex items-center text-truckshop-blue text-sm font-medium">
+                        <span>Kontakt</span>
                         <i class="fas fa-arrow-right ml-2"></i>
                     </div>
                 </div>
@@ -286,6 +286,9 @@
                     <span class="text-gray-600">© 2024 Truckshop Hilfecenter</span>
                 </div>
                 <div class="flex items-center space-x-6 text-sm text-truckshop-gray">
+                    <button id="cacheRefreshBtn" class="hover:text-truckshop-blue flex items-center" title="App-Updates laden">
+                        <i class="fas fa-sync-alt mr-1"></i> Updates
+                    </button>
                     <a href="#" class="hover:text-truckshop-blue">Kontakt</a>
                     <a href="#" class="hover:text-truckshop-blue">Impressum</a>
                     <a href="#" class="hover:text-truckshop-blue">Datenschutz</a>
