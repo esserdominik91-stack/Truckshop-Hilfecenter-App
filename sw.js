@@ -1,9 +1,9 @@
 // Truckshop Hilfecenter - Service Worker
 // Ermöglicht Offline-Funktionalität und App-Installation
 
-const CACHE_NAME = 'truckshop-help-v1.0.0';
-const STATIC_CACHE = 'truckshop-static-v1.0.0';
-const DYNAMIC_CACHE = 'truckshop-dynamic-v1.0.0';
+const CACHE_NAME = 'truckshop-help-v1.1.0';
+const STATIC_CACHE = 'truckshop-static-v1.1.0';
+const DYNAMIC_CACHE = 'truckshop-dynamic-v1.1.0';
 
 // Dateien die im Cache gespeichert werden sollen
 const STATIC_FILES = [
@@ -77,57 +77,89 @@ self.addEventListener('fetch', event => {
         return;
     }
     
-    event.respondWith(
-        caches.match(request)
-            .then(cacheRes => {
-                // Wenn im Cache gefunden, gib Cache-Version zurück
-                if (cacheRes) {
-                    return cacheRes;
-                }
-                
-                // Sonst versuche Netzwerk-Request
-                return fetch(request)
-                    .then(fetchRes => {
-                        // Klone Response für Cache
+    // Kritische Dateien die immer aktuell sein sollen (Network First)
+    const criticalFiles = [
+        '/js/troubleshooting-data.js',
+        '/js/troubleshooting.js',
+        '/js/app.js'
+    ];
+    
+    const isCriticalFile = criticalFiles.some(file => request.url.includes(file));
+    
+    if (isCriticalFile) {
+        // Network First für kritische Dateien
+        event.respondWith(
+            fetch(request)
+                .then(fetchRes => {
+                    // Update Cache mit neuer Version
+                    if (fetchRes.status === 200) {
                         const responseClone = fetchRes.clone();
-                        
-                        // Cache dynamische Inhalte
-                        if (fetchRes.status === 200) {
-                            caches.open(DYNAMIC_CACHE)
-                                .then(cache => {
-                                    cache.put(request, responseClone);
-                                });
-                        }
-                        
-                        return fetchRes;
-                    })
-                    .catch(err => {
-                        console.log('Service Worker: Fetch failed', err);
-                        
-                        // Fallback für Offline-Modus
-                        if (request.destination === 'document') {
-                            return caches.match('/index.html');
-                        }
-                        
-                        // Fallback für Bilder
-                        if (request.destination === 'image') {
-                            return new Response(
-                                '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f3f4f6"/><text x="100" y="100" text-anchor="middle" dy="0.3em" font-family="Arial" font-size="14" fill="#6b7280">Offline</text></svg>',
-                                { headers: { 'Content-Type': 'image/svg+xml' } }
-                            );
-                        }
-                        
-                        // Standard Offline-Nachricht
-                        return new Response(
-                            JSON.stringify({ error: 'Offline - Bitte versuchen Sie es später erneut' }),
-                            { 
-                                headers: { 'Content-Type': 'application/json' },
-                                status: 503
+                        caches.open(STATIC_CACHE)
+                            .then(cache => {
+                                cache.put(request, responseClone);
+                            });
+                    }
+                    return fetchRes;
+                })
+                .catch(() => {
+                    // Fallback auf Cache bei Netzwerk-Problemen
+                    return caches.match(request);
+                })
+        );
+    } else {
+        // Cache First für andere Dateien (Performance)
+        event.respondWith(
+            caches.match(request)
+                .then(cacheRes => {
+                    // Wenn im Cache gefunden, gib Cache-Version zurück
+                    if (cacheRes) {
+                        return cacheRes;
+                    }
+                    
+                    // Sonst versuche Netzwerk-Request
+                    return fetch(request)
+                        .then(fetchRes => {
+                            // Klone Response für Cache
+                            const responseClone = fetchRes.clone();
+                            
+                            // Cache dynamische Inhalte
+                            if (fetchRes.status === 200) {
+                                caches.open(DYNAMIC_CACHE)
+                                    .then(cache => {
+                                        cache.put(request, responseClone);
+                                    });
                             }
-                        );
-                    });
-            })
-    );
+                            
+                            return fetchRes;
+                        })
+                        .catch(err => {
+                            console.log('Service Worker: Fetch failed', err);
+                            
+                            // Fallback für Offline-Modus
+                            if (request.destination === 'document') {
+                                return caches.match('/index.html');
+                            }
+                            
+                            // Fallback für Bilder
+                            if (request.destination === 'image') {
+                                return new Response(
+                                    '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f3f4f6"/><text x="100" y="100" text-anchor="middle" dy="0.3em" font-family="Arial" font-size="14" fill="#6b7280">Offline</text></svg>',
+                                    { headers: { 'Content-Type': 'image/svg+xml' } }
+                                );
+                            }
+                            
+                            // Standard Offline-Nachricht
+                            return new Response(
+                                JSON.stringify({ error: 'Offline - Bitte versuchen Sie es später erneut' }),
+                                { 
+                                    headers: { 'Content-Type': 'application/json' },
+                                    status: 503
+                                }
+                            );
+                        });
+                })
+        );
+    }
 });
 
 // Background Sync für Offline-Aktionen
